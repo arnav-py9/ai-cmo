@@ -13,6 +13,7 @@ export const en = {
   "nav.approvals": "Review & Publish",
   "nav.monitors": "Monitors",
   "nav.aiChat": "AI Chat",
+  "nav.clients": "Clients",
   "nav.projects": "Projects",
 
   // Auth
@@ -58,6 +59,11 @@ export const en = {
   "project.tabGroupObserve": "Observe",
   "project.tabGroupDecide": "Decide",
   "project.tabGroupExecute": "Execute",
+  "project.tabGroupGrow": "Grow",
+  "project.socialAudit": "Social Audit",
+  "project.replies": "Reddit & X Replies",
+  "project.linkedin": "LinkedIn",
+  "project.blogs": "Blogs",
   "project.commandTitle": "Project command center",
   "project.commandSubtitle": "Orient around the latest changes, the highest-leverage decisions, and the next moves your agents recommend.",
   "project.commandChangedText": "{{count}} monitoring surfaces were refreshed in the latest 24 hours.",
@@ -80,6 +86,7 @@ export const en = {
 
   // Campaigns
   "project.campaigns": "Campaign Runs",
+  "project.scanHistory": "Scan History",
   "project.artifacts": "artifacts",
 
   // Global Overview
@@ -794,6 +801,26 @@ export const en = {
   // Project Header
   "projectHeader.resume": "Resume",
   "projectHeader.pause": "Pause",
+
+  // Social links
+  "social.linkedin": "LinkedIn",
+  "social.x": "X",
+  "social.reddit": "Reddit",
+  "social.instagram": "Instagram",
+  "social.youtube": "YouTube",
+  "social.addLinks": "Add social links (optional)",
+  "social.hideLinks": "Hide social links",
+  "social.autoHint": "Leave blank and we'll look for them on the website.",
+  "social.none": "No social accounts yet.",
+  "social.edit": "Edit",
+  "social.save": "Save",
+  "social.cancel": "Cancel",
+  "social.discover": "Find on website",
+  "social.discovering": "Searching...",
+  "social.foundNew": "Found {{count}} new account(s).",
+  "social.foundNone": "No new accounts found on the website.",
+  "social.addCompany": "Add company",
+  "social.addCompanyTitle": "Add another company",
 
   // Approval Card extras
   "approval.replyTo": "Reply to {{id}}",

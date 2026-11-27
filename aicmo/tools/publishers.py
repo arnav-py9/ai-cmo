@@ -198,7 +198,7 @@ async def publish_reddit_reply_impl(
 # ---------------------------------------------------------------------------
 
 
-async def publish_tweet_impl(text: str, *, dry_run: bool = True) -> dict:
+async def publish_tweet_impl(text: str, *, dry_run: bool = True, in_reply_to: str | None = None) -> dict:
     """Publish (or preview) a tweet.
 
     Args:
@@ -208,7 +208,10 @@ async def publish_tweet_impl(text: str, *, dry_run: bool = True) -> dict:
         return {"ok": False, "error": f"Tweet too long: {len(text)} chars (max 280)"}
 
     if dry_run:
-        return {"ok": True, "dry_run": True, "preview": {"text": text, "length": len(text)}}
+        preview = {"text": text, "length": len(text)}
+        if in_reply_to:
+            preview["in_reply_to"] = in_reply_to
+        return {"ok": True, "dry_run": True, "preview": preview}
 
     if not _HAS_TWEEPY:
         return {"ok": False, "error": "tweepy not installed. pip install tweepy"}
@@ -230,7 +233,7 @@ async def publish_tweet_impl(text: str, *, dry_run: bool = True) -> dict:
             access_token_secret=access_secret,
         )
         loop = asyncio.get_event_loop()
-        response = await loop.run_in_executor(None, partial(client.create_tweet, text=text))
+        response = await loop.run_in_executor(None, partial(client.create_tweet, text=text, in_reply_to_tweet_id=in_reply_to))
         tweet_id = response.data["id"]
         return {
             "ok": True,

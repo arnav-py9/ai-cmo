@@ -4,6 +4,7 @@ import { getSettings, saveSettings } from "../../api/settings";
 import { getEffectiveKeyStatus, getUserKeys, setUserKeys, type UserKeys } from "../../api/userKeys";
 import { useI18n } from "../../i18n";
 import type { AISettings } from "../../types";
+import { useEscapeKey } from "../../hooks/useEscapeKey";
 
 function StatusBadge({ ok, okText, noText }: { ok: boolean; okText: string; noText: string }) {
   return (
@@ -111,6 +112,7 @@ function Toggle({
 
 export function SettingsDialog({ onClose }: { onClose: () => void }) {
   const { t } = useI18n();
+  useEscapeKey(onClose);
   const [loading, setLoading] = useState(false);
   const [saved, setSaved] = useState(false);
   const [status, setStatus] = useState<AISettings | null>(null);

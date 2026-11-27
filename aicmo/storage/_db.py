@@ -23,6 +23,7 @@ CREATE TABLE IF NOT EXISTS projects (
     brand_name TEXT NOT NULL,
     url TEXT NOT NULL,
     category TEXT NOT NULL,
+    social_links TEXT NOT NULL DEFAULT '{}',
     created_at TEXT NOT NULL DEFAULT (datetime('now')),
     UNIQUE(brand_name, url)
 );
@@ -532,6 +533,56 @@ CREATE TABLE IF NOT EXISTS github_discovery_runs (
 );
 """
 
+# Growth features (social audit, LinkedIn, blogs, client ICP audits).
+# Kept as separate statements so migration 15 can execute them one by one.
+_GROWTH_TABLES: tuple[str, ...] = (
+    """CREATE TABLE IF NOT EXISTS social_audits (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        project_id INTEGER REFERENCES projects(id),
+        client_id INTEGER REFERENCES clients(id),
+        platform TEXT NOT NULL,
+        url TEXT NOT NULL DEFAULT '',
+        source TEXT NOT NULL DEFAULT 'auto',
+        metrics_json TEXT NOT NULL DEFAULT '{}',
+        report_json TEXT NOT NULL DEFAULT '{}',
+        error TEXT NOT NULL DEFAULT '',
+        created_at TEXT NOT NULL DEFAULT (datetime('now'))
+    )""",
+    "CREATE INDEX IF NOT EXISTS idx_social_audits_project ON social_audits(project_id, platform, created_at DESC)",
+    """CREATE TABLE IF NOT EXISTS content_items (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        project_id INTEGER NOT NULL REFERENCES projects(id),
+        kind TEXT NOT NULL,
+        title TEXT NOT NULL DEFAULT '',
+        body TEXT NOT NULL DEFAULT '',
+        data_json TEXT NOT NULL DEFAULT '{}',
+        status TEXT NOT NULL DEFAULT 'draft',
+        published_url TEXT NOT NULL DEFAULT '',
+        created_at TEXT NOT NULL DEFAULT (datetime('now')),
+        updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+    )""",
+    "CREATE INDEX IF NOT EXISTS idx_content_items_project_kind ON content_items(project_id, kind, created_at DESC)",
+    """CREATE TABLE IF NOT EXISTS linkedin_topics (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        project_id INTEGER NOT NULL REFERENCES projects(id),
+        week_start TEXT NOT NULL,
+        topic TEXT NOT NULL,
+        angle TEXT NOT NULL DEFAULT '',
+        content_item_id INTEGER,
+        created_at TEXT NOT NULL DEFAULT (datetime('now'))
+    )""",
+    """CREATE TABLE IF NOT EXISTS clients (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        name TEXT NOT NULL,
+        url TEXT NOT NULL,
+        social_links TEXT NOT NULL DEFAULT '{}',
+        icp_report_json TEXT NOT NULL DEFAULT '{}',
+        created_at TEXT NOT NULL DEFAULT (datetime('now')),
+        updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+    )""",
+)
+_SCHEMA = _SCHEMA + "\n" + ";\n".join(_GROWTH_TABLES) + ";\n"
+
 # ---------------------------------------------------------------------------
 # Versioned migrations — each entry is (version, description, sql_list).
 # Runs once per version; progress tracked in ``schema_version`` table.
@@ -643,6 +694,10 @@ _MIGRATIONS: list[tuple[int, str, list[str]]] = [
     (13, "locale on scheduled_jobs", [
         "ALTER TABLE scheduled_jobs ADD COLUMN locale TEXT NOT NULL DEFAULT 'en'",
     ]),
+    (14, "social links on projects", [
+        "ALTER TABLE projects ADD COLUMN social_links TEXT NOT NULL DEFAULT '{}'",
+    ]),
+    (15, "growth tables: social audits, content items, linkedin topics, clients", list(_GROWTH_TABLES)),
 ]
 
 _LATEST_VERSION = _MIGRATIONS[-1][0]

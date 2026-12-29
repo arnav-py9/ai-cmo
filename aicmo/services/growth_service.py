@@ -124,7 +124,15 @@ async def save_manual_audit(platform: str, raw_metrics: dict, *, project: dict |
 
 _QUERY_SYSTEM = """You plan community research for a brand. Suggest search queries that find Reddit and X
 posts where the brand's ideal customers ask for help, recommendations, or complain about the problem the
-product solves. Prefer problem-language over brand names. Return JSON: {"queries": ["...", ...]} (4-6 short queries)."""
+product solves. Prefer problem-language over brand names. Each query is 2-6 plain words, the way a person would
+type it into Reddit's search box: no quotes, no site:, no OR/AND, no hashtags.
+Return JSON: {"queries": ["...", ...]} (4-6 queries)."""
+
+
+def _clean_query(q: str) -> str:
+    """Reddit's search has no web-search operators; drop any the model adds anyway."""
+    words = [w for w in q.replace('"', " ").split() if ":" not in w and w not in ("OR", "AND", "|")]
+    return " ".join(words)
 
 _REPLY_SYSTEM = """You write genuinely helpful community replies on behalf of a brand.
 Rules:
@@ -147,7 +155,8 @@ async def _reply_queries(project: dict) -> list[str]:
         f"Brand: {_brand_context(project)}\nTracked keywords: {', '.join(keywords) or 'none'}\nWebsite:\n{site}",
         temperature=0.3,
     )
-    queries = [q.strip() for q in (data.get("queries") if isinstance(data, dict) else []) or [] if isinstance(q, str) and q.strip()]
+    raw = (data.get("queries") if isinstance(data, dict) else []) or []
+    queries = [c for c in (_clean_query(q) for q in raw if isinstance(q, str)) if c]
     return queries[:6] or keywords[:4] or [project["brand_name"]]
 
 
